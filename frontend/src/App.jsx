@@ -1,4 +1,9 @@
 import { useEffect, useState } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+
+import {VechicleRegistration} from "./Components/VechicleRegistration.jsx";
+import CustomerRegistration from "./Components/CustomerRegistration.jsx";
+import Dashboard from "./Components/Dashboard.tsx";
 
 export default function App() {
   const [apiStatus, setApiStatus] = useState("Checking...");
@@ -28,39 +33,59 @@ export default function App() {
   return (
     <main className="page">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Vehicle Registration home">
+        <Link className="brand" to="/" aria-label="Vehicle Service Management System">
           <span className="brand-mark" aria-hidden="true">VR</span>
-          <span>Vehicle<span className="brand-light">Registration</span></span>
-        </a>
+
+        </Link>
+        <Link className="brand" to="/customerregister">Register Customer</Link>
+        <Link className="brand" to="/vechicleregister">Register Vechicle</Link>
         <span className="environment">APPLICATION PORTAL</span>
       </header>
 
-      <section className="welcome">
-        <p className="eyebrow">VEHICLE SERVICES</p>
-        <h1>Registration, made simple.</h1>
-        <p className="intro">
-          Your starting point for managing vehicle registrations and services.
-        </p>
-      </section>
+      <Routes>
+        <Route
+          path="/none"
+          element={
+            <>
+              <section className="welcome">
+                <p className="eyebrow">VEHICLE SERVICES</p>
+                <h1>Registration, made simple.</h1>
+                <p className="intro">
+                  Your starting point for managing vehicle registrations and services.
+                </p>
+              </section>
 
-      <section className="content" aria-label="Application overview">
-        <article className="card">
-          <div className="card-icon" aria-hidden="true">01</div>
-          <div>
-            <h2>Get started</h2>
-            <p>Your vehicle registration services will be available here.</p>
-          </div>
-          <span className="arrow" aria-hidden="true">→</span>
-        </article>
-
-        <aside className="status-card">
-          <span className={`status-dot ${apiStatus === "UP" ? "online" : ""}`} />
-          <div>
-            <p className="status-label">BACKEND STATUS</p>
-            <p className="status-value">{apiStatus}</p>
-          </div>
-        </aside>
-      </section>
+              <section className="content" aria-label="Application overview">
+                <Link className="card card-link" to="/vechicleregister">
+                  <div className="card-icon" aria-hidden="true">01</div>
+                  <div>
+                    <h2>Get started</h2>
+                    <p>Register a vehicle and manage its information.</p>
+                  </div>
+                  <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </section>
+            </>
+          }
+        />
+        <Route
+          path="/vechicleregister"
+          element={
+            <section className="registration-page">
+              <VechicleRegistration />
+            </section>
+          }
+        />
+        <Route
+            path="/customerregister"
+            element={
+                <CustomerRegistration />
+            }
+        />
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/registerVechicle" element={<VechicleRegistration />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
 
       <footer>Vehicle Registration System</footer>
     </main>

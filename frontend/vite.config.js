@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/api": "http://localhost:8080",
+      "/api": "https://469d8af2-7904-4a77-97aa-0e31dd3e1ee6.mock.pstmn.io",
     },
   },
 });
