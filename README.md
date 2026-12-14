@@ -34,7 +34,10 @@ before starting the stack to override the local-development default.
 
 The backend exposes CRUD endpoints at `/api/customers` and `/api/vehicles`.
 Both resources support `GET` collection/item, `POST`, `PUT /{id}`, and
-`DELETE /{id}`.
+`DELETE /{id}`. Registration `POST`s are idempotent: customer phone numbers
+and vehicle registration numbers identify existing records, so retries return
+the existing resource rather than creating another. Phone numbers are trimmed
+and vehicle registration numbers are trimmed and uppercased before matching.
 
 ## Run the frontend
 

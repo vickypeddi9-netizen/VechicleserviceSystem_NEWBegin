@@ -76,4 +76,57 @@ class HealthControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.registrationNumber").value("ABC123"));
     }
+
+    @Test
+    void repeatedCustomerRegistrationWithSamePhoneReturnsExistingCustomer() throws Exception {
+        String payload = "{\"name\":\"Sam Lee\",\"phoneNumber\":\"555-0200\",\"address\":\"10 Oak St\"}";
+        String firstResponse = mockMvc.perform(post("/api/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String repeatedResponse = mockMvc.perform(post("/api/customers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Different Name\",\"phoneNumber\":\" 555-0200 \",\"address\":\"Different address\"}"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                objectMapper.readTree(firstResponse).get("id"),
+                objectMapper.readTree(repeatedResponse).get("id"));
+        mockMvc.perform(get("/api/customers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.phoneNumber == '555-0200')]").exists());
+    }
+
+    @Test
+    void repeatedVehicleRegistrationReturnsExistingVehicle() throws Exception {
+        String firstResponse = mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"registrationNumber\":\"IDEM-100\",\"brand\":\"Honda\",\"model\":\"Civic\",\"vehicleType\":\"Sedan\"}"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String repeatedResponse = mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"registrationNumber\":\" idem-100 \",\"brand\":\"Different\",\"model\":\"Other\",\"vehicleType\":\"SUV\"}"))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        org.junit.jupiter.api.Assertions.assertEquals(
+                objectMapper.readTree(firstResponse).get("id"),
+                objectMapper.readTree(repeatedResponse).get("id"));
+        mockMvc.perform(get("/api/vehicles/{id}", objectMapper.readTree(firstResponse).get("id").asText()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.brand").value("Honda"));
+    }
 }

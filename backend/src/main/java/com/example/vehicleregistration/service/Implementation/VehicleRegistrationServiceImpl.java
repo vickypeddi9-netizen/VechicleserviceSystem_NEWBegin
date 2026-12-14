@@ -4,6 +4,8 @@ import com.example.vehicleregistration.customer.Vechicle_master;
 import com.example.vehicleregistration.repository.VehicleRepository;
 import com.example.vehicleregistration.service.VehicleRegistrationService;
 import java.util.List;
+import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,8 +21,24 @@ public class VehicleRegistrationServiceImpl implements VehicleRegistrationServic
 
     @Override
     public Vechicle_master createVehicle(Vechicle_master vehicle) {
+        String registrationNumber = vehicle.getRegistrationNumber() == null
+                ? null
+                : vehicle.getRegistrationNumber().trim().toUpperCase(Locale.ROOT);
+        if (registrationNumber == null || registrationNumber.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vehicle registration number is required");
+        }
+        vehicle.setRegistrationNumber(registrationNumber);
+        var existingVehicle = vehicleRepository.findByRegistrationNumber(registrationNumber);
+        if (existingVehicle.isPresent()) {
+            return existingVehicle.get();
+        }
+
         vehicle.setId(null);
-        return vehicleRepository.save(vehicle);
+        try {
+            return vehicleRepository.save(vehicle);
+        } catch (DataIntegrityViolationException exception) {
+            return vehicleRepository.findByRegistrationNumber(registrationNumber).orElseThrow(() -> exception);
+        }
     }
 
     @Override
@@ -37,7 +55,9 @@ public class VehicleRegistrationServiceImpl implements VehicleRegistrationServic
     @Override
     public Vechicle_master updateVehicle(Long id, Vechicle_master vehicle) {
         Vechicle_master existingVehicle = getVehicleById(id);
-        existingVehicle.setRegistrationNumber(vehicle.getRegistrationNumber());
+        existingVehicle.setRegistrationNumber(vehicle.getRegistrationNumber() == null
+                ? null
+                : vehicle.getRegistrationNumber().trim().toUpperCase(Locale.ROOT));
         existingVehicle.setBrand(vehicle.getBrand());
         existingVehicle.setModel(vehicle.getModel());
         existingVehicle.setVehicleType(vehicle.getVehicleType());
